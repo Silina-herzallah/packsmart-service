@@ -1,0 +1,7 @@
+box_id,box_name,length_cm,width_cm,height_cm,empty_weight_kg,max_load_kg,price_eur,material
+1,XS,15,10,10,0.08,1,0.45,Single wall
+2,S,20,15,15,0.12,2,0.65,Single wall
+3,M,30,25,20,0.25,5,0.95,Single wall
+4,L,40,30,30,0.45,10,1.50,Double wall
+5,XL,60,40,40,0.80,20,2.50,Double wall
+6,XXL,80,60,60,1.50,30,4.90,Double wall
