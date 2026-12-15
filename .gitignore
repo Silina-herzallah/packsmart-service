@@ -2,3 +2,18 @@ __pycache__/
 *.pyc
 .env
 .venv/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Secrets
+.env
+.env.*
+*secret*.yaml
+*secret*.yml

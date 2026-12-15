@@ -1,0 +1,10 @@
+origin,destination,mode,rate_eur,billing_unit,fixed_fee_eur,min_days,max_days
+China,France,air,7,kg,15,7,12
+China,France,sea,180,wm,25,35,50
+China,France,rail,3,kg,20,18,25
+Germany,France,road,1.2,kg,10,2,5
+Turkey,France,road,2,kg,15,5,10
+USA,France,air,9,kg,20,5,10
+USA,France,sea,220,wm,30,25,40
+
+China,China,road,0.5,kg,5,1,5

@@ -1,17 +1,26 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
-from pathlib import Path
 from enum import Enum
 from typing import Optional
-import csv
+import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 app = FastAPI(
     title="PackSmart - Catalogue",
     description="Catalogue des cartons disponibles.",
-    version="1.1"
+    version="2.0"
 )
 
-CSV_PATH = Path(__file__).parent / "catalog.csv"
+def get_connection():
+    return psycopg2.connect(
+        host=os.getenv("POSTGRES_HOST", "postgres-service"),
+        port=5432,
+        database=os.environ["POSTGRES_DB"],
+        user=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+        connect_timeout=5
+    )
 
 
 class Taille(str, Enum):
@@ -24,19 +33,30 @@ class Taille(str, Enum):
 
 
 def load_catalog():
-    with open(CSV_PATH, encoding="utf-8") as file:
-        boxes = list(csv.DictReader(file))
+    try:
+        conn = get_connection()
+        try:
+            with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+                cursor.execute("SELECT * FROM boxes ORDER BY box_id")
+                boxes = [dict(row) for row in cursor.fetchall()]
+        finally:
+            conn.close()
 
-    for box in boxes:
-        box["box_id"] = int(box["box_id"])
-        for key in [
-            "length_cm", "width_cm", "height_cm",
-            "empty_weight_kg", "max_load_kg",
-            "price_eur"
-        ]:
-            box[key] = float(box[key])
+        for box in boxes:
+            for key in [
+                "length_cm", "width_cm", "height_cm",
+                "empty_weight_kg", "max_load_kg",
+                "price_eur"
+            ]:
+                box[key] = float(box[key])
 
-    return boxes
+        return boxes
+
+    except psycopg2.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Base de données indisponible."
+        )
 
 
 @app.get("/", tags=["Accueil"])
