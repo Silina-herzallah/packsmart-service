@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PackSmart — Catalogue</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">Pack<span>Smart.</span></div>
+        <p class="subtitle">SMART LOGISTICS PLATFORM</p>
+
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/packing">Calculateur</a>
+            <a href="/catalog" class="active">Catalogue</a>
+            <a href="/shipping">Simulation</a>
+            <a href="/recommendation">Recommandation</a>
+        </nav>
+
+        <div class="sidebar-footer">PackSmart © 2026</div>
+    </aside>
+
+    <main>
+        <header>
+            <span class="eyebrow">02 — CATALOG SERVICE</span>
+            <h1>Catalogue <span>d'emballages.</span></h1>
+            <p>Trouvez le carton adapté à votre marchandise et à votre budget.</p>
+        </header>
+
+        <section class="card">
+            <h2>Filtrer les emballages</h2>
+
+            <form id="catalog-form">
+                <div class="filter-grid">
+                    <div>
+                        <label>Prix maximum (€)</label>
+                        <input type="number" id="prix-max"
+                               min="0.01" step="any"
+                               placeholder="Sans limite">
+                    </div>
+
+                    <div>
+                        <label>Poids de la marchandise (kg)</label>
+                        <input type="number" id="poids-min"
+                               min="0.01" step="any"
+                               placeholder="Ex : 4">
+                    </div>
+                </div>
+
+                <button class="button" type="submit">Rechercher</button>
+                <button class="secondary-button" type="reset">Réinitialiser</button>
+            </form>
+        </section>
+
+        <h2 id="catalog-count">Emballages disponibles</h2>
+
+        <div id="catalog-results" class="catalog-grid"></div>
+
+        <footer>PackSmart — Distributed Logistics Application</footer>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

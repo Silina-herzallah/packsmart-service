@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PackSmart — Calculateur</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">Pack<span>Smart.</span></div>
+        <p class="subtitle">SMART LOGISTICS PLATFORM</p>
+
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/packing" class="active">Calculateur</a>
+            <a href="/catalog">Catalogue</a>
+            <a href="/shipping">Simulation</a>
+            <a href="/recommendation">Recommandation</a>
+        </nav>
+
+        <div class="sidebar-footer">PackSmart © 2026</div>
+    </aside>
+
+    <main>
+        <header>
+            <span class="eyebrow">01 — PACKING SERVICE</span>
+            <h1>Calculateur <span>logistique.</span></h1>
+            <p>Calculez les caractéristiques de votre colis avant son expédition.</p>
+        </header>
+
+        <div class="cards">
+            <section class="card">
+                <h2>Dimensions du colis</h2>
+
+                <form id="packing-form">
+                    <label for="longueur">Longueur (cm)</label>
+                    <input type="number" id="longueur" min="0.01" step="any" placeholder="Ex : 30" required>
+
+                    <label for="largeur">Largeur (cm)</label>
+                    <input type="number" id="largeur" min="0.01" step="any" placeholder="Ex : 25" required>
+
+                    <label for="hauteur">Hauteur (cm)</label>
+                    <input type="number" id="hauteur" min="0.01" step="any" placeholder="Ex : 20" required>
+
+                    <button type="submit" class="button">Calculer →</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Résultats</h2>
+
+                <div class="result-item">
+                    <p>Volume du colis</p>
+                    <div class="result-value" id="volume">—</div>
+                    <small>cm³</small>
+                </div>
+
+                <div class="result-item">
+                    <p>Volume en mètres cubes</p>
+                    <div class="result-value" id="volume-m3">—</div>
+                    <small>m³</small>
+                </div>
+
+                <div class="result-item">
+                    <p>Poids volumétrique aérien</p>
+                    <div class="result-value" id="poids-volumetrique">—</div>
+                    <small>kg</small>
+                </div>
+
+                <p>Poids volumétrique calculé avec un diviseur de 6 000.</p>
+            </section>
+        </div>
+
+        <footer>PackSmart — Distributed Logistics Application</footer>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
