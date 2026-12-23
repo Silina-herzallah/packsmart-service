@@ -191,7 +191,7 @@ la stratégie équilibrée recommande le transport ferroviaire.
 - Possibilité de renforcer la sécurité avec TLS et mTLS.
 
 Le déploiement local a été validé sur Minikube.
-Le script d'installation complet reste à valider sur un cluster vierge.
+Le script d'installation a également été validé sur un cluster vierge (packsmart-test), avec six pods opérationnels et une simulation de recommandation réussie.
 
 ## Auteurs
 

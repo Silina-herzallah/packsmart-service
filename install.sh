@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-PROFILE="packsmart-secure"
+PROFILE="${PROFILE:-packsmart-secure}"
 
 k() {
     minikube -p "$PROFILE" kubectl -- "$@"
