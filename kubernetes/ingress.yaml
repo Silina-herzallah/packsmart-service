@@ -11,6 +11,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: packsmart
+                name: frontend-service
                 port:
                   number: 8000

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommandation | PackSmart</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+
+<div class="topbar">
+    <button id="menu-toggle" type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded="false"
+            aria-controls="sidebar">&#9776;</button>
+    <div class="topbar-logo">Pack<span>Smart.</span></div>
+</div>
+
+<div id="menu-overlay"></div>
+
+<aside class="sidebar" id="sidebar" inert>
+
+    <div class="logo">Pack<span>Smart.</span></div>
+    <p class="subtitle">SMART LOGISTICS PLATFORM</p>
+    <nav>
+        <a href="/">Accueil</a>
+        <a href="/packing">Calculateur</a>
+        <a href="/catalog">Catalogue</a>
+        <a href="/shipping">Simulation</a>
+        <a href="/recommendation" class="active">Recommandation</a>
+    </nav>
+    <div class="sidebar-footer">PackSmart © 2026</div>
+</aside>
+
+<main>
+    <header>
+        <p class="eyebrow">04 / RECOMMENDATION SERVICE</p>
+        <h1>Expédiez plus <span>intelligemment.</span></h1>
+        <p>Identifiez la meilleure offre selon vos priorités.</p>
+    </header>
+
+    <section class="card">
+        <h2>Informations sur l'expédition</h2>
+
+        <form id="recommendation-form">
+            <div class="filter-grid">
+                <div>
+                    <label for="depart">Pays de départ</label>
+                    <select id="depart" required>
+                        <option value="China">Chine</option>
+                        <option value="Germany">Allemagne</option>
+                        <option value="Turkey">Turquie</option>
+                        <option value="USA">États-Unis</option>
+                        <option value="France">France</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="destination">Destination</label>
+                    <select id="destination" required>
+                        <option value="France">France</option>
+                        <option value="China">Chine</option>
+                        <option value="Germany">Allemagne</option>
+                        <option value="Turkey">Turquie</option>
+                        <option value="USA">États-Unis</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="taille">Taille du carton</label>
+                    <select id="taille" required>
+                        <option>XS</option>
+                        <option>S</option>
+                        <option selected>M</option>
+                        <option>L</option>
+                        <option>XL</option>
+                        <option>XXL</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="poids">Poids marchandise (kg)</label>
+                    <input id="poids" type="number"
+                           min="0.01" step="any"
+                           placeholder="Ex : 4" required>
+                </div>
+
+                <div>
+                    <label for="incoterm">Incoterm</label>
+                    <select id="incoterm">
+                        <option value="DDP">DDP</option>
+                        <option value="EXW">EXW</option>
+                    </select>
+                </div>
+            </div>
+
+            
+    <label for="preference">Votre priorité</label>
+    <select id="preference">
+        <option value="Economique">Économique</option>
+        <option value="Express">Express</option>
+        <option value="Equilibre" selected>Équilibré</option>
+    </select>
+
+    <button type="submit">Trouver la meilleure offre</button>
+    
+        </form>
+    </section>
+
+    <section id="recommendation-results" class="shipping-results"
+             aria-live="polite"></section>
+
+    <footer>PackSmart | Silina Herzallah &amp; Mehdi El Gourche</footer>
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

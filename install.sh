@@ -15,6 +15,7 @@ minikube -p "$PROFILE" addons enable ingress
 
 echo "2. Configuration des identites"
 k apply -f security/service-accounts.yaml
+k apply -f security/frontend-service-account.yaml
 
 echo "3. Configuration du Secret PostgreSQL"
 if ! k get secret postgres-secret >/dev/null 2>&1; then
@@ -54,7 +55,7 @@ done
 echo "8. Deploiement des microservices"
 k apply -f kubernetes/
 
-for service in packsmart catalog-service shipping-service recommendation-service; do
+for service in packsmart catalog-service shipping-service recommendation-service frontend-service; do
     k rollout status deployment/"$service" --timeout=180s
 done
 

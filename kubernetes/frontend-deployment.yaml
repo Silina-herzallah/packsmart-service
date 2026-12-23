@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend-service
+  template:
+    metadata:
+      labels:
+        app: frontend-service
+    spec:
+      serviceAccountName: frontend-sa
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: packsmart-frontend
+          image: silinah/packsmart-frontend:1.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: PACKING_URL
+              value: "http://packsmart:8000"
+            - name: CATALOG_URL
+              value: "http://catalog-service:8000"
+            - name: SHIPPING_URL
+              value: "http://shipping-service:8000"
+            - name: RECOMMENDATION_URL
+              value: "http://recommendation-service:8000"

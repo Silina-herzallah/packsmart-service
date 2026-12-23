@@ -9,7 +9,19 @@
 
 <body>
 
-    <aside class="sidebar">
+    
+<div class="topbar">
+    <button id="menu-toggle" type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded="false"
+            aria-controls="sidebar">&#9776;</button>
+    <div class="topbar-logo">Pack<span>Smart.</span></div>
+</div>
+
+<div id="menu-overlay"></div>
+
+<aside class="sidebar" id="sidebar" inert>
+
         <div class="logo">Pack<span>Smart.</span></div>
         <p class="subtitle">SMART LOGISTICS PLATFORM</p>
 
@@ -82,9 +94,10 @@
         </section>
 
         <footer>
-            PackSmart — Distributed Logistics Application
+            PackSmart | Silina Herzallah &amp; Mehdi El Gourche
         </footer>
     </main>
 
+<script src="/static/script.js"></script>
 </body>
 </html>

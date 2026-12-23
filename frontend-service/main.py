@@ -106,3 +106,85 @@ async def get_boxes(
             status_code=502,
             detail="Catalog Service indisponible."
         )
+
+SHIPPING_URL = os.getenv("SHIPPING_URL", "http://127.0.0.1:8003")
+
+@app.get("/api/simulation")
+async def simulate_shipping(
+    depart: str,
+    destination: str,
+    taille: str,
+    poids_marchandise_kg: float = Query(..., gt=0),
+    incoterm: str = "DDP"
+):
+    params = {
+        "depart": depart,
+        "destination": destination,
+        "taille": taille,
+        "poids_marchandise_kg": poids_marchandise_kg,
+        "incoterm": incoterm
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(
+                f"{SHIPPING_URL}/simulation",
+                params=params
+            )
+            if response.status_code >= 400:
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail=response.json().get("detail", "Simulation impossible")
+                )
+            return response.json()
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Shipping Service indisponible."
+        )
+
+RECOMMENDATION_URL = os.getenv(
+    "RECOMMENDATION_URL", "http://127.0.0.1:8004"
+)
+
+@app.get("/api/recommendation")
+async def get_recommendation(
+    depart: str,
+    destination: str,
+    taille: str,
+    poids_marchandise_kg: float = Query(..., gt=0),
+    incoterm: str = "DDP",
+    preference: str = "Equilibre"
+):
+    params = {
+        "depart": depart,
+        "destination": destination,
+        "taille": taille,
+        "poids_marchandise_kg": poids_marchandise_kg,
+        "incoterm": incoterm,
+        "preference": preference
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            response = await client.get(
+                f"{RECOMMENDATION_URL}/recommendation",
+                params=params
+            )
+
+            if response.status_code >= 400:
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail=response.json().get(
+                        "detail", "Recommandation impossible"
+                    )
+                )
+
+            return response.json()
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Recommendation Service indisponible."
+        )

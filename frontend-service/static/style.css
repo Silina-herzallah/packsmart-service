@@ -329,3 +329,142 @@ a.card .link {
         grid-template-columns: 1fr;
     }
 }
+
+.shipping-results {
+    margin-top: 35px;
+}
+
+.shipping-summary {
+    color: var(--muted);
+    margin: 15px 0 25px;
+}
+
+.transport-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.transport-card h3 {
+    margin: 0 0 8px;
+}
+
+.transport-card p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.transport-price {
+    color: var(--yellow);
+    font-size: 28px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.shipping-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+.filter-grid select {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.best-offer {
+    border: 2px solid var(--yellow);
+}
+
+.recommendation-badge {
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 15px;
+}
+
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: #191A1D;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 25px;
+    box-sizing: border-box;
+    z-index: 1100;
+}
+
+#menu-toggle {
+    background: transparent;
+    color: var(--yellow);
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 5px;
+    width: auto;
+}
+
+.topbar-logo {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.topbar-logo span {
+    color: var(--yellow);
+}
+
+.sidebar {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    width: 250px;
+    height: calc(100dvh - 70px);
+    box-sizing: border-box;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 1050;
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.sidebar .logo,
+.sidebar .subtitle {
+    display: none;
+}
+
+main {
+    margin-left: 0;
+    margin-top: 70px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#menu-overlay {
+    display: none;
+    position: fixed;
+    inset: 70px 0 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+}
+
+#menu-overlay.open {
+    display: block;
+}
+
+@media (max-width: 800px) {
+    main {
+        padding: 25px;
+    }
+}
+

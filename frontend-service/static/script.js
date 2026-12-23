@@ -135,3 +135,242 @@ if (catalogForm) {
 
     loadCatalog();
 }
+
+const shippingForm = document.getElementById("shipping-form");
+
+if (shippingForm) {
+    shippingForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const results = document.getElementById("shipping-results");
+
+        const params = new URLSearchParams({
+            depart: document.getElementById("depart").value,
+            destination: document.getElementById("destination").value,
+            taille: document.getElementById("taille").value,
+            poids_marchandise_kg: document.getElementById("poids").value,
+            incoterm: document.getElementById("incoterm").value
+        });
+
+        const modes = {
+            air: "Transport aérien",
+            sea: "Transport maritime",
+            rail: "Transport ferroviaire",
+            road: "Transport routier"
+        };
+
+        results.textContent = "Simulation en cours...";
+
+        try {
+            const response = await fetch(`/api/simulation?${params}`);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.detail === "string"
+                        ? data.detail
+                        : "Vérifiez les informations saisies."
+                );
+            }
+
+            results.replaceChildren();
+
+            const heading = document.createElement("h2");
+            heading.textContent = "Résultats de la simulation";
+            results.appendChild(heading);
+
+            const summary = document.createElement("p");
+            summary.className = "shipping-summary";
+            summary.textContent =
+                `Carton ${data.carton.box_name} | ` +
+                `Poids total : ${data.poids_total_kg} kg | ` +
+                `Volume : ${data.volume_m3} m³`;
+            results.appendChild(summary);
+
+            const offers = data.offres_transport || [];
+
+            if (offers.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = "Aucune offre disponible pour ce trajet.";
+                results.appendChild(empty);
+            }
+
+            offers.forEach(offer => {
+                const card = document.createElement("article");
+                card.className = "card transport-card";
+
+                const info = document.createElement("div");
+
+                const title = document.createElement("h3");
+                title.textContent =
+                    modes[offer.transport] || offer.transport;
+
+                const delay = document.createElement("p");
+                delay.textContent =
+                    `${offer.delai_min_jours} à ${offer.delai_max_jours} jours`;
+
+                info.append(title, delay);
+
+                const price = document.createElement("div");
+                price.className = "transport-price";
+                price.textContent = Number(offer.fret_estime_eur)
+                    .toLocaleString("fr-FR", {
+                        style: "currency",
+                        currency: "EUR"
+                    });
+
+                card.append(info, price);
+                results.appendChild(card);
+            });
+
+            const note = document.createElement("p");
+            note.className = "shipping-note";
+            note.textContent = data.note || "";
+            results.appendChild(note);
+
+        } catch (error) {
+            results.textContent = error.message;
+        }
+    });
+}
+
+const recommendationForm =
+    document.getElementById("recommendation-form");
+
+if (recommendationForm) {
+
+    recommendationForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const results =
+            document.getElementById("recommendation-results");
+
+        const params = new URLSearchParams({
+            depart: document.getElementById("depart").value,
+            destination: document.getElementById("destination").value,
+            taille: document.getElementById("taille").value,
+            poids_marchandise_kg: document.getElementById("poids").value,
+            incoterm: document.getElementById("incoterm").value,
+            preference: document.getElementById("preference").value
+        });
+
+        const modes = {
+            air: "Transport aérien",
+            sea: "Transport maritime",
+            rail: "Transport ferroviaire",
+            road: "Transport routier"
+        };
+
+        results.textContent = "Analyse des offres en cours...";
+
+        try {
+            const response = await fetch(`/api/recommendation?${params}`);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.detail === "string"
+                        ? data.detail
+                        : "Recommandation impossible."
+                );
+            }
+
+            results.replaceChildren();
+
+            if (!data.meilleure_offre) {
+                results.textContent = "Aucune offre disponible pour ce trajet.";
+                return;
+            }
+
+            const heading = document.createElement("h2");
+            heading.textContent = "Classement des offres";
+            results.appendChild(heading);
+
+            const justification = document.createElement("p");
+            justification.className = "shipping-summary";
+            justification.textContent = data.justification;
+            results.appendChild(justification);
+
+            data.offres_classees.forEach((offer, index) => {
+                const card = document.createElement("article");
+                card.className = "card transport-card";
+
+                if (index === 0) {
+                    card.classList.add("best-offer");
+                }
+
+                const info = document.createElement("div");
+
+                if (index === 0) {
+                    const badge = document.createElement("div");
+                    badge.className = "recommendation-badge";
+                    badge.textContent = "OFFRE RECOMMANDÉE";
+                    info.appendChild(badge);
+                }
+
+                const title = document.createElement("h3");
+                title.textContent =
+                    `${index + 1}. ${modes[offer.transport] || offer.transport}`;
+
+                const delay = document.createElement("p");
+                delay.textContent =
+                    `${offer.delai_min_jours} à ${offer.delai_max_jours} jours`;
+
+                const score = document.createElement("p");
+                score.textContent = `Score : ${offer.score}/100`;
+
+                info.append(title, delay, score);
+
+                const price = document.createElement("div");
+                price.className = "transport-price";
+                price.textContent = Number(offer.fret_estime_eur)
+                    .toLocaleString("fr-FR", {
+                        style: "currency",
+                        currency: "EUR"
+                    });
+
+                card.append(info, price);
+                results.appendChild(card);
+            });
+
+            const note = document.createElement("p");
+            note.className = "shipping-note";
+            note.textContent = data.note || "";
+            results.appendChild(note);
+
+        } catch (error) {
+            results.textContent = error.message;
+        }
+    });
+}
+
+const menuToggle = document.getElementById("menu-toggle");
+const sidebar = document.getElementById("sidebar");
+const menuOverlay = document.getElementById("menu-overlay");
+
+if (menuToggle && sidebar && menuOverlay) {
+
+    function toggleMenu(open) {
+        sidebar.classList.toggle("open", open);
+        menuOverlay.classList.toggle("open", open);
+        sidebar.inert = !open;
+        menuToggle.textContent = open ? "×" : "☰";
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute(
+            "aria-label",
+            open ? "Fermer le menu" : "Ouvrir le menu"
+        );
+    }
+
+    menuToggle.addEventListener("click", () => {
+        toggleMenu(!sidebar.classList.contains("open"));
+    });
+
+    menuOverlay.addEventListener("click", () => {
+        toggleMenu(false);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") toggleMenu(false);
+    });
+}
