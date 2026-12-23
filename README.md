@@ -1,96 +1,200 @@
-# PackSmart — API REST avec FastAPI et Docker
+# PackSmart | Smart Logistics Platform
 
-## 1. Présentation du projet
+Projet de programmation distribuée — Master 1 MLSD
+Université Paris Cité
 
-PackSmart est une mini-application Python développée avec FastAPI dans le cadre du TP de programmation distribuée.
+**Auteurs : Silina Herzallah & Mehdi El Gourche**
 
-L'objectif est de créer une API REST simple, de la conteneuriser avec Docker et de publier l'image sur Docker Hub ainsi que le code source sur GitHub.
+## Présentation
 
-Cette application constitue une première base pour un futur système d'optimisation logistique.
+PackSmart est une application distribuée d'aide à la décision
+logistique permettant de calculer les caractéristiques d'un colis,
+de consulter un catalogue d'emballages, de simuler des expéditions
+et de comparer différentes solutions de transport.
 
-## 2. Technologies utilisées
+L'objectif est de faciliter la prise de décision en fonction
+du coût et du délai de livraison.
 
-- Python 3.11
-- FastAPI
-- Uvicorn
-- Docker / Docker Desktop
-- Docker Hub
-- Git / GitHub
+## Fonctionnalités
 
-## 3. Fonctionnement de l'application
+- Calcul du volume et du poids volumétrique.
+- Catalogue d'emballages avec filtres par prix et capacité.
+- Simulation des coûts et délais de transport.
+- Comparaison des transports aérien, maritime, ferroviaire et routier.
+- Recommandation selon trois stratégies : économique, express et équilibrée.
+- Interface web responsive.
 
-L'API propose deux routes :
+Les tarifs de transport sont fictifs et utilisés à des fins pédagogiques.
 
-- `GET /` : affiche un message de bienvenue.
-- `GET /volume` : calcule le volume d'un produit à partir de sa longueur, largeur et hauteur.
+## Architecture distribuée
 
-Exemple :
-
-`/volume?longueur=30&largeur=20&hauteur=5`
-
-Résultat :
-
-`{"volume":3000.0,"unite":"cm3"}`
-
-La documentation interactive de l'API est accessible à l'adresse `http://localhost:8000/docs`.
-
-## 4. Construction de l'image Docker
-
-Depuis le dossier du projet :
-
-`docker build -t packsmart-api:1.0 .`
-
-Vérification de l'image :
-
-`docker images`
-
-## 5. Exécution du conteneur
-
-`docker run -d -p 8000:8000 --name packsmart-container packsmart-api:1.0`
-
-Vérification :
-
-`docker ps`
-
-L'application est accessible sur `http://localhost:8000`.
-
-## 6. Publication sur Docker Hub
-
-Identification :
-
-`docker login`
-
-Attribution du nom Docker Hub :
-
-`docker tag packsmart-api:1.0 silinah/packsmart-api:1.0`
-
-Publication :
-
-`docker push silinah/packsmart-api:1.0`
-
-Image Docker Hub :
-
-https://hub.docker.com/r/silinah/packsmart-api
-
-## 7. Publication sur GitHub
-
-Initialisation et publication du dépôt :
-
-```bash
-git init
-git add .
-git commit -m "Initial commit - PackSmart FastAPI Docker"
-git branch -M main
-git remote add origin https://github.com/Silina-herzallah/packsmart-service.git
-git push -u origin main
+```mermaid
+flowchart TD
+    U[Utilisateur] --> G[NGINX Ingress]
+    G --> F[Frontend Service]
+    F --> P[Packing Service]
+    F --> C[Catalog Service]
+    F --> S[Shipping Service]
+    F --> R[Recommendation Service]
+    P --> C
+    R --> S
+    S --> C
+    C --> DB[(PostgreSQL)]
+    S --> DB
+    DB --- PVC[Persistent Volume Claim]
 ```
 
-Dépôt GitHub :
+L'application repose sur cinq services indépendants communiquant
+via des API REST au sein d'un cluster Kubernetes.
 
-https://github.com/Silina-herzallah/packsmart-service
+## Microservices
 
-## 8. Conclusion
+| Service | Responsabilité |
+|---|---|
+| Frontend | Interface utilisateur et communication avec les API |
+| Packing | Calculs logistiques |
+| Catalog | Gestion et consultation des emballages |
+| Shipping | Simulation des coûts et délais de transport |
+| Recommendation | Classement et recommandation des offres |
+| PostgreSQL | Stockage persistant des données |
 
-Ce TP a permis de créer une API REST avec Python, de construire une image Docker, d'exécuter l'application dans un conteneur et de publier les livrables sur Docker Hub et GitHub.
+## Technologies utilisées
 
-Il constitue une première étape vers le développement d'une application distribuée reposant sur plusieurs microservices.
+- Python
+- FastAPI
+- Uvicorn
+- HTTPX
+- HTML, CSS et JavaScript
+- Jinja2
+- Docker et Docker Hub
+- Kubernetes et Minikube
+- NGINX Ingress
+- PostgreSQL
+- Calico
+- Git et GitHub
+
+## Sécurisation
+
+Plusieurs mécanismes de sécurité ont été mis en place :
+
+- Service Accounts dédiés à chaque composant.
+- Principe du moindre privilège avec Kubernetes RBAC.
+- Désactivation du montage automatique des tokens.
+- Network Policies appliquées avec Calico.
+- Isolation réseau de PostgreSQL.
+- Stockage des identifiants dans un Kubernetes Secret.
+- Exécution des services applicatifs avec un utilisateur non-root.
+- Désactivation de l'élévation des privilèges.
+- Suppression des Linux capabilities.
+- Profil seccomp RuntimeDefault.
+
+La base PostgreSQL est accessible uniquement aux services
+Catalog et Shipping selon les règles réseau configurées.
+
+## Installation
+
+### Prérequis
+
+- Git
+- Docker Desktop ou Docker Engine
+- Minikube
+- Bash
+- OpenSSL
+- Connexion Internet
+
+### Cloner le projet
+
+```bash
+git clone https://github.com/Silina-herzallah/packsmart-service.git
+cd packsmart-service
+```
+
+### Déployer l'application
+
+Démarrer Docker puis exécuter :
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+Le script automatise la création du cluster, la configuration
+des identités, la création du Secret PostgreSQL, l'initialisation
+de la base, les règles réseau et le déploiement des services.
+
+### Accéder à l'application
+
+Dans un terminal séparé :
+
+```bash
+minikube -p packsmart-secure tunnel
+```
+
+Ouvrir ensuite :
+
+http://127.0.0.1/
+
+### Vérifier le déploiement
+
+```bash
+minikube -p packsmart-secure kubectl -- get pods
+minikube -p packsmart-secure kubectl -- get services
+minikube -p packsmart-secure kubectl -- get ingress
+```
+
+## Structure du projet
+
+```text
+packsmart-service/
+├── catalog-service/
+├── shipping-service/
+├── recommendation-service/
+├── frontend-service/
+├── database/
+├── kubernetes/
+├── security/
+├── install.sh
+└── README.md
+```
+
+Le Packing Service historique est situé à la racine du dépôt.
+
+## Images Docker Hub
+
+- silinah/packsmart-api:2.0
+- silinah/packsmart-catalog:2.0
+- silinah/packsmart-shipping:2.0
+- silinah/packsmart-recommendation:1.0
+- silinah/packsmart-frontend:1.0
+
+## Exemple de simulation
+
+Expédition Chine - France, carton M, marchandise de 4 kg.
+
+| Transport | Fret estimé | Délai |
+|---|---:|---|
+| Maritime | 27,70 EUR | 35 à 50 jours |
+| Ferroviaire | 33,50 EUR | 18 à 25 jours |
+| Aérien | 44,75 EUR | 7 à 12 jours |
+
+La stratégie économique recommande le transport maritime,
+la stratégie express recommande le transport aérien et
+la stratégie équilibrée recommande le transport ferroviaire.
+
+## Limites et perspectives
+
+- Tarifs de transport simulés.
+- Nombre limité de destinations.
+- Absence d'intégration avec des transporteurs réels.
+- Taxes et droits de douane non intégrés aux estimations.
+- Déploiement cloud envisageable.
+- Possibilité de renforcer la sécurité avec TLS et mTLS.
+
+Le déploiement local a été validé sur Minikube.
+Le script d'installation complet reste à valider sur un cluster vierge.
+
+## Auteurs
+
+Silina Herzallah & Mehdi El Gourche
+
+Master 1 MLSD — Université Paris Cité
