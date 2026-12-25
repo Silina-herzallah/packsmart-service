@@ -60,18 +60,18 @@ via des API REST au sein d'un cluster Kubernetes.
 
 ## Technologies utilisées
 
-- Python
-- FastAPI
-- Uvicorn
-- HTTPX
-- HTML, CSS et JavaScript
-- Jinja2
-- Docker et Docker Hub
-- Kubernetes et Minikube
-- NGINX Ingress
-- PostgreSQL
-- Calico
-- Git et GitHub
+- Python: développement de la logique métier des microservices.
+- FastAPI: création des API REST permettant la communication entre les services.
+- Uvicorn: exécution des applications FastAPI.
+- HTTPX: envoi des requêtes HTTP du frontend vers les microservices métier.
+- HTML, CSS et JavaScript: création, mise en forme et interactivité de l’interface utilisateur.
+- Jinja2: génération des pages HTML à partir de modèles réutilisables.
+- Docker et Docker Hub: conteneurisation des services et publication de leurs images.
+- Kubernetes et Minikube: déploiement, orchestration et gestion des microservices dans un cluster local.
+- NGINX Ingress: création d’un point d’entrée unique vers l’application PackSmart.
+- PostgreSQL: stockage persistant du catalogue des cartons et des tarifs de transport.
+- Calico: contrôle et sécurisation des communications réseau entre les services.
+- Git et GitHub: gestion des versions du code source, sauvegarde et partage du projet.
 
 ## Sécurisation
 
