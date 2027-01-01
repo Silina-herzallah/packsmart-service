@@ -1,4 +1,4 @@
-fastapi
-uvicorn
-
-psycopg2-binary
+fastapi==0.168.4
+uvicorn==0.58.0
+psycopg2-binary==2.9.13
+redis==8.2.1
