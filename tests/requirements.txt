@@ -1,0 +1,3 @@
+-r ../frontend-service/requirements.txt
+-r ../shipping-service/requirements.txt
+pytest==9.2.0
