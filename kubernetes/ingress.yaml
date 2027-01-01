@@ -1,11 +1,21 @@
+# Point d'entrée unique du cluster, en HTTPS.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: packsmart-ingress
+  annotations:
+    # Une demande en HTTP est renvoyée vers HTTPS.
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - localhost
+      # Certificat créé par install.sh.
+      secretName: packsmart-tls
   rules:
-    - http:
+    - host: localhost
+      http: &site
         paths:
           - path: /
             pathType: Prefix
@@ -14,3 +24,5 @@ spec:
                 name: frontend-service
                 port:
                   number: 8000
+    # La même chose pour https://127.0.0.1 (« *site » reprend le bloc « &site »).
+    - http: *site
