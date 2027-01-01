@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titre %}Suivi | PackSmart{% endblock %}
+
+{% block contenu %}
+<header>
+    <span class="eyebrow">05 — TRACKING SERVICE</span>
+    <h1>Suivi des <span>expéditions.</span></h1>
+    <p>Chaque expédition enregistrée est annoncée par un événement, et apparaît ici.</p>
+</header>
+
+<p id="tracking-message" class="message" aria-live="polite" hidden></p>
+
+<section id="tracking" hidden>
+    <div class="stats">
+        <div class="card">
+            <p>Expéditions</p>
+            <div class="result-value" id="stat-nombre"></div>
+        </div>
+        <div class="card">
+            <p>Fret total</p>
+            <div class="result-value" id="stat-fret"></div>
+        </div>
+        <div class="card">
+            <p>Délai maximum moyen</p>
+            <div class="result-value" id="stat-delai"></div>
+        </div>
+    </div>
+
+    <h2>Répartition par transport</h2>
+    <div id="tracking-transports" class="card"></div>
+
+    <h2>Expéditions enregistrées</h2>
+    <div id="tracking-liste"></div>
+</section>
+{% endblock %}

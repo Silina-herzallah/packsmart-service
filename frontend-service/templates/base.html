@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titre %}PackSmart{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="topbar">
+    <button id="menu-toggle" type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded="false"
+            aria-controls="sidebar">&#9776;</button>
+    <div class="topbar-logo">Pack<span>Smart.</span></div>
+</div>
+
+<div id="menu-overlay"></div>
+
+<aside class="sidebar" id="sidebar" inert>
+    <nav>
+        {% for lien, nom in [
+            ("/", "Accueil"),
+            ("/packing", "Calculateur"),
+            ("/catalog", "Catalogue"),
+            ("/shipping", "Simulation"),
+            ("/recommendation", "Recommandation"),
+            ("/tracking", "Suivi"),
+        ] %}
+        <a href="{{ lien }}"{% if request.url.path == lien %} class="active"{% endif %}>{{ nom }}</a>
+        {% endfor %}
+    </nav>
+
+    <div class="sidebar-footer">PackSmart © 2026</div>
+</aside>
+
+<main>
+    {% block contenu %}{% endblock %}
+
+    <footer>PackSmart | Silina Herzallah &amp; Mehdi El Gourche</footer>
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
