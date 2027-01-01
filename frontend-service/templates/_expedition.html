@@ -1,0 +1,40 @@
+{# Champs communs à la simulation et à la recommandation.
+   Les pays sont remplis par script.js avec les trajets qui existent vraiment. #}
+<div class="filter-grid">
+    <div>
+        <label for="depart">Pays de départ</label>
+        <select id="depart" required></select>
+    </div>
+
+    <div>
+        <label for="destination">Destination</label>
+        <select id="destination" required></select>
+    </div>
+
+    <div>
+        <label for="taille">Taille du carton</label>
+        <select id="taille" required>
+            <option>XS</option>
+            <option>S</option>
+            <option selected>M</option>
+            <option>L</option>
+            <option>XL</option>
+            <option>XXL</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="poids">Poids marchandise (kg)</label>
+        <input id="poids" type="number"
+               min="0.01" step="any"
+               placeholder="Ex : 4" required>
+    </div>
+
+    <div>
+        <label for="incoterm">Incoterm</label>
+        <select id="incoterm">
+            <option value="DDP">DDP : le vendeur paie le transport</option>
+            <option value="EXW">EXW : l'acheteur paie le transport</option>
+        </select>
+    </div>
+</div>

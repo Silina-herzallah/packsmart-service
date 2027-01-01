@@ -1,190 +1,163 @@
-from fastapi import FastAPI, Request
+from contextlib import asynccontextmanager
+import os
+
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+import httpx
+
+PACKING_URL = os.getenv("PACKING_URL", "http://127.0.0.1:8001")
+CATALOG_URL = os.getenv("CATALOG_URL", "http://127.0.0.1:8002")
+SHIPPING_URL = os.getenv("SHIPPING_URL", "http://127.0.0.1:8003")
+RECOMMENDATION_URL = os.getenv("RECOMMENDATION_URL", "http://127.0.0.1:8004")
+TRACKING_URL = os.getenv("TRACKING_URL", "http://127.0.0.1:8005")
+
+
+@asynccontextmanager
+async def cycle_de_vie(app):
+    # Un seul client HTTP pour tout le service : il réutilise ses connexions.
+    async with httpx.AsyncClient(timeout=15) as client:
+        app.state.client = client
+        yield
+
 
 app = FastAPI(
     title="PackSmart",
     description="Smart Logistics Platform",
-    version="1.0"
+    version="2.0",
+    lifespan=cycle_de_vie
 )
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 templates = Jinja2Templates(directory="templates")
 
+
+@app.get("/health")
+def sante():
+    return {"status": "ok"}
+
+
+# --- Pages ---
+
+def page(request, nom):
+    return templates.TemplateResponse(request=request, name=nom)
+
+
 @app.get("/")
 def accueil(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html"
-    )
+    return page(request, "index.html")
+
 
 @app.get("/packing")
 def packing(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="packing.html"
-    )
+    return page(request, "packing.html")
+
 
 @app.get("/catalog")
 def catalog(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="catalog.html"
-    )
+    return page(request, "catalog.html")
+
 
 @app.get("/shipping")
 def shipping(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="shipping.html"
-    )
+    return page(request, "shipping.html")
+
 
 @app.get("/recommendation")
 def recommendation(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="recommendation.html"
+    return page(request, "recommendation.html")
+
+
+@app.get("/tracking")
+def tracking(request: Request):
+    return page(request, "tracking.html")
+
+
+# --- API : le navigateur ne parle qu'au frontend, qui transmet au bon service ---
+
+def lire_erreur(reponse):
+    """Les services répondent {"detail": "message"}, ou une liste si un champ est invalide."""
+    try:
+        detail = reponse.json()["detail"]
+    except (ValueError, KeyError, TypeError):
+        detail = None
+
+    return detail if isinstance(detail, str) else "Vérifiez les informations saisies."
+
+
+async def transmettre(request, service, url):
+    try:
+        reponse = await request.app.state.client.request(
+            request.method,
+            url,
+            params=request.query_params,
+            content=await request.body(),
+            headers={"Content-Type": "application/json"}
+        )
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail=f"{service} indisponible."
+        )
+
+    if reponse.status_code >= 400:
+        raise HTTPException(
+            status_code=reponse.status_code,
+            detail=lire_erreur(reponse)
+        )
+
+    return Response(
+        reponse.content,
+        status_code=reponse.status_code,
+        media_type="application/json"
     )
 
-import os
-import httpx
-from fastapi import Query, HTTPException
-
-PACKING_URL = os.getenv("PACKING_URL", "http://127.0.0.1:8001")
 
 @app.get("/api/volume")
-async def calcul_volume(
-    longueur_cm: float = Query(..., gt=0),
-    largeur_cm: float = Query(..., gt=0),
-    hauteur_cm: float = Query(..., gt=0)
-):
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(
-                f"{PACKING_URL}/volume",
-                params={
-                    "longueur_cm": longueur_cm,
-                    "largeur_cm": largeur_cm,
-                    "hauteur_cm": hauteur_cm
-                }
-            )
-            response.raise_for_status()
-            return response.json()
+async def calculer_volume(request: Request):
+    return await transmettre(request, "Packing Service", f"{PACKING_URL}/volume")
 
-    except httpx.HTTPError:
-        raise HTTPException(
-            status_code=502,
-            detail="Packing Service indisponible."
-        )
 
-CATALOG_URL = os.getenv("CATALOG_URL", "http://127.0.0.1:8002")
+@app.get("/api/suggestions")
+async def suggerer_cartons(request: Request):
+    return await transmettre(request, "Packing Service", f"{PACKING_URL}/suggestions")
+
 
 @app.get("/api/boxes")
-async def get_boxes(
-    prix_max_eur: float = Query(None, gt=0),
-    poids_marchandise_kg: float = Query(None, gt=0)
-):
-    params = {
-        "prix_max_eur": prix_max_eur,
-        "poids_marchandise_kg": poids_marchandise_kg
-    }
+async def lire_catalogue(request: Request):
+    return await transmettre(request, "Catalog Service", f"{CATALOG_URL}/boxes")
 
-    params = {k: v for k, v in params.items() if v is not None}
 
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(
-                f"{CATALOG_URL}/boxes",
-                params=params
-            )
-            response.raise_for_status()
-            return response.json()
+@app.get("/api/trajets")
+async def lister_trajets(request: Request):
+    return await transmettre(request, "Shipping Service", f"{SHIPPING_URL}/trajets")
 
-    except httpx.HTTPError:
-        raise HTTPException(
-            status_code=502,
-            detail="Catalog Service indisponible."
-        )
-
-SHIPPING_URL = os.getenv("SHIPPING_URL", "http://127.0.0.1:8003")
 
 @app.get("/api/simulation")
-async def simulate_shipping(
-    depart: str,
-    destination: str,
-    taille: str,
-    poids_marchandise_kg: float = Query(..., gt=0),
-    incoterm: str = "DDP"
-):
-    params = {
-        "depart": depart,
-        "destination": destination,
-        "taille": taille,
-        "poids_marchandise_kg": poids_marchandise_kg,
-        "incoterm": incoterm
-    }
+async def simuler_transport(request: Request):
+    return await transmettre(request, "Shipping Service", f"{SHIPPING_URL}/simulation")
 
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(
-                f"{SHIPPING_URL}/simulation",
-                params=params
-            )
-            if response.status_code >= 400:
-                raise HTTPException(
-                    status_code=response.status_code,
-                    detail=response.json().get("detail", "Simulation impossible")
-                )
-            return response.json()
-
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=502,
-            detail="Shipping Service indisponible."
-        )
-
-RECOMMENDATION_URL = os.getenv(
-    "RECOMMENDATION_URL", "http://127.0.0.1:8004"
-)
 
 @app.get("/api/recommendation")
-async def get_recommendation(
-    depart: str,
-    destination: str,
-    taille: str,
-    poids_marchandise_kg: float = Query(..., gt=0),
-    incoterm: str = "DDP",
-    preference: str = "Equilibre"
-):
-    params = {
-        "depart": depart,
-        "destination": destination,
-        "taille": taille,
-        "poids_marchandise_kg": poids_marchandise_kg,
-        "incoterm": incoterm,
-        "preference": preference
-    }
+async def recommander(request: Request):
+    return await transmettre(
+        request, "Recommendation Service", f"{RECOMMENDATION_URL}/recommendation"
+    )
 
-    try:
-        async with httpx.AsyncClient(timeout=15) as client:
-            response = await client.get(
-                f"{RECOMMENDATION_URL}/recommendation",
-                params=params
-            )
 
-            if response.status_code >= 400:
-                raise HTTPException(
-                    status_code=response.status_code,
-                    detail=response.json().get(
-                        "detail", "Recommandation impossible"
-                    )
-                )
+@app.post("/api/expeditions")
+async def creer_expedition(request: Request):
+    return await transmettre(request, "Shipping Service", f"{SHIPPING_URL}/expeditions")
 
-            return response.json()
 
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=502,
-            detail="Recommendation Service indisponible."
-        )
+@app.delete("/api/expeditions/{numero}")
+async def annuler_expedition(numero: int, request: Request):
+    return await transmettre(
+        request, "Shipping Service", f"{SHIPPING_URL}/expeditions/{numero}"
+    )
+
+
+@app.get("/api/suivi")
+async def suivre_expeditions(request: Request):
+    return await transmettre(request, "Tracking Service", f"{TRACKING_URL}/suivi")

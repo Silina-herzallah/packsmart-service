@@ -1,0 +1,72 @@
+# Calculs de volume et choix du carton. Interroge le Catalog Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: packing-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: packing-service
+  template:
+    metadata:
+      labels:
+        app: packing-service
+    spec:
+      serviceAccountName: packing-sa
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: packing
+          image: mehdielg/packsmart-packing:3.0
+          ports:
+            - containerPort: 8000
+          # Laisse à Kubernetes le temps de ne plus envoyer de demandes à cette
+          # copie avant de l'arrêter : une mise à jour ne coupe personne.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: packing-service
+spec:
+  type: ClusterIP
+  selector:
+    app: packing-service
+  ports:
+    - port: 8000
+      targetPort: 8000

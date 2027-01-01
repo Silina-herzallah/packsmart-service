@@ -6,5 +6,11 @@ Germany,France,road,1.2,kg,10,2,5
 Turkey,France,road,2,kg,15,5,10
 USA,France,air,9,kg,20,5,10
 USA,France,sea,220,wm,30,25,40
-
 China,China,road,0.5,kg,5,1,5
+France,China,air,7,kg,15,7,12
+France,China,sea,180,wm,25,35,50
+France,China,rail,3,kg,20,18,25
+France,Germany,road,1.2,kg,10,2,5
+France,Turkey,road,2,kg,15,5,10
+France,USA,air,9,kg,20,5,10
+France,USA,sea,220,wm,30,25,40

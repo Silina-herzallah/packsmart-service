@@ -1,0 +1,75 @@
+# Deux rôles pour les personnes ou les outils qui interviennent sur le cluster.
+#
+#   lecteur    : voit ce qui tourne et lit les journaux, ne modifie rien.
+#   deployeur  : met à jour les services (nouvelle image, nombre de copies).
+#
+# Aucun des deux ne peut lire directement les Secrets (les mots de passe).
+# Les comptes des microservices n'ont aucun rôle : ils n'ont aucun droit.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lecteur
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployeur
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: packsmart-lecture
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services", "events", "persistentvolumeclaims"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: packsmart-deploiement
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale"]
+    verbs: ["patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: packsmart-lecture
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: packsmart-lecture
+subjects:
+  - kind: ServiceAccount
+    name: lecteur
+    namespace: default
+  # Pour mettre à jour un service, il faut aussi pouvoir le regarder.
+  - kind: ServiceAccount
+    name: deployeur
+    namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: packsmart-deploiement
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: packsmart-deploiement
+subjects:
+  - kind: ServiceAccount
+    name: deployeur
+    namespace: default

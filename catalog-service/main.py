@@ -1,16 +1,18 @@
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
 from enum import Enum
 from typing import Optional
 import os
-import psycopg2
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
 from psycopg2.extras import RealDictCursor
+import psycopg2
 
 app = FastAPI(
     title="PackSmart - Catalogue",
     description="Catalogue des cartons disponibles.",
-    version="2.0"
+    version="3.0"
 )
+
 
 def get_connection():
     return psycopg2.connect(
@@ -62,6 +64,26 @@ def load_catalog():
 @app.get("/", tags=["Accueil"])
 def accueil():
     return {"message": "Bienvenue sur PackSmart"}
+
+
+@app.get("/health", tags=["Santé"])
+def sante():
+    """Le service tourne-t-il ? Kubernetes le redémarre si la réponse n'arrive pas."""
+    return {"status": "ok"}
+
+
+@app.get("/ready", tags=["Santé"])
+def pret():
+    """Peut-il travailler ? Sans la base, Kubernetes ne lui envoie plus de demandes."""
+    try:
+        get_connection().close()
+    except psycopg2.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Base de données indisponible."
+        )
+
+    return {"status": "ready"}
 
 
 @app.get("/boxes", tags=["Catalogue"])
