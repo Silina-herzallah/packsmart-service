@@ -22,7 +22,7 @@ app = FastAPI(
     lifespan=cycle_de_vie
 )
 
-client = consommateur.connexion()
+client = consommateur.connexion(delai=2)
 
 
 @app.exception_handler(redis.RedisError)

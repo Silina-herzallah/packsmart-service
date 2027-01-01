@@ -11,6 +11,8 @@ import os
 import threading
 import time
 
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 import redis
 
 A_TRAITER = "packsmart:expeditions:a_traiter"
@@ -23,12 +25,16 @@ SUIVI = "packsmart:suivi"
 journal = logging.getLogger("uvicorn.error")
 
 
-def connexion():
+def connexion(delai):
+    """Prépare l'accès à Redis. delai : attente maximale d'une réponse, en secondes."""
     return redis.Redis(
         host=os.getenv("REDIS_HOST", "redis-service"),
         password=os.getenv("REDIS_PASSWORD"),
-        socket_connect_timeout=5,
-        socket_timeout=10,
+        socket_connect_timeout=2,
+        socket_timeout=delai,
+        # Un seul essai : si Redis est arrêté, la page Suivi le dit tout de suite.
+        # C'est boucle() qui réessaie, toutes les 2 secondes.
+        retry=Retry(NoBackoff(), 0),
         decode_responses=True
     )
 
@@ -79,7 +85,8 @@ def reprendre(client):
 
 
 def boucle():
-    client = connexion()
+    # Plus long que l'attente de BLMOVE, ci-dessous.
+    client = connexion(delai=10)
 
     while True:
         try:
